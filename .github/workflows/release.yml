@@ -31,6 +31,11 @@ jobs:
     - name: Install dependencies
       run: yarn install --frozen-lockfile
 
+    - name: Configure NPM
+      run: |
+        echo "//registry.npmjs.org/:_authToken=${NPM_TOKEN}" > /tmp/.npmrc
+        echo "registry=https://registry.npmjs.org/" >> /tmp/.npmrc
+
     - name: Verify secrets
       run: |
         echo "NPM_TOKEN exists: ${{ secrets.NPM_TOKEN != '' }}"
@@ -41,3 +46,4 @@ jobs:
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        NPM_CONFIG_USERCONFIG: /tmp/.npmrc
