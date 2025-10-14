@@ -8,6 +8,7 @@ jobs:
   release:
     name: Release
     runs-on: ubuntu-latest
+    environment: production
     permissions:
       contents: write
       packages: write
@@ -29,6 +30,11 @@ jobs:
 
     - name: Install dependencies
       run: yarn install --frozen-lockfile
+
+    - name: Verify secrets
+      run: |
+        echo "NPM_TOKEN exists: ${{ secrets.NPM_TOKEN != '' }}"
+        echo "GITHUB_TOKEN exists: ${{ secrets.GITHUB_TOKEN != '' }}"
 
     - name: Release
       run: yarn release
