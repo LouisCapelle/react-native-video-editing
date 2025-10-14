@@ -18,18 +18,18 @@ jobs:
       uses: actions/setup-node@v4
       with:
         node-version: '20'
-        cache: 'npm'
+        cache: 'yarn'
 
     - name: Install dependencies
-      run: npm ci
+      run: yarn install --frozen-lockfile
 
     - name: Build package
-      run: npm run build
+      run: yarn build
 
     - name: Install example dependencies
       run: |
         cd example
-        npm ci
+        yarn install --frozen-lockfile
 
     - name: Setup iOS Simulator
       run: |
@@ -39,7 +39,7 @@ jobs:
     - name: Run iOS tests
       run: |
         cd example
-        npx expo run:ios --no-build-cache --no-install --device "iPhone 15"
+        yarn expo run:ios --no-build-cache --no-install --device "iPhone 15"
       env:
         CI: true
 
@@ -54,18 +54,18 @@ jobs:
       uses: actions/setup-node@v4
       with:
         node-version: '20'
-        cache: 'npm'
+        cache: 'yarn'
 
     - name: Install dependencies
-      run: npm ci
+      run: yarn install --frozen-lockfile
 
     - name: Build package
-      run: npm run build
+      run: yarn build
 
     - name: Install example dependencies
       run: |
         cd example
-        npm ci
+        yarn install --frozen-lockfile
 
     - name: Setup Android Emulator
       uses: reactivecircus/android-emulator-runner@v2
@@ -79,6 +79,6 @@ jobs:
     - name: Run Android tests
       run: |
         cd example
-        npx expo run:android --no-build-cache --no-install
+        yarn expo run:android --no-build-cache --no-install
       env:
         CI: true
