@@ -2,23 +2,22 @@ import AVFoundation
 import Foundation
 
 /// Service for creating and exporting video compositions
-class VideoCompositionService {
+public class VideoCompositionService {
   
-  /// Create a composition with video and audio tracks
+  /// Create a composition with video and audio tracks using validated audio options
   /// - Parameters:
   ///   - videoURL: URL of the video file
-  ///   - audioURL: URL of the audio file to mix
+  ///   - validatedTrack: Validated audio track configuration
   ///   - outputPath: Path where the output file should be saved
   /// - Returns: MixingResult containing success status and output path
   /// - Throws: VideoEditingError if composition or export fails
-  static func mixVideoWithAudio(
+  public static func mixVideoWithAudio(
     videoURL: URL,
-    audioURL: URL,
+    validatedTrack: ValidatedAudioTrack,
     outputPath: String
   ) throws -> MixingResult {
-    // Load assets
+    // Load video asset
     let videoAsset = AVURLAsset(url: videoURL)
-    let audioAsset = AVURLAsset(url: audioURL)
     
     // Create composition
     let composition = AVMutableComposition()
@@ -29,22 +28,28 @@ class VideoCompositionService {
     let videoDuration = videoAsset.duration
     let videoTimeRange = CMTimeRange(start: .zero, duration: videoDuration)
     
-    // Add original video audio if it exists
-    try AudioMixingService.addOriginalAudioTrack(
+    // Add original video audio if not replacing
+    _ = try AudioMixingService.addOriginalAudioTrack(
       to: composition,
       from: videoAsset,
-      timeRange: videoTimeRange
+      timeRange: videoTimeRange,
+      shouldReplace: validatedTrack.replaceOriginalAudio
     )
     
-    // Add new audio track
-    try AudioMixingService.addNewAudioTrack(
+    // Add new audio track with advanced options
+    let newAudioTrack = try AudioMixingService.addNewAudioTrack(
       to: composition,
-      from: audioAsset,
-      videoDuration: videoDuration
+      validatedTrack: validatedTrack
     )
     
-    // Export composition
-    try exportComposition(composition, to: outputPath)
+    // Create audio mix with volume and fade effects
+    let audioMix = AudioMixingService.createAudioMix(
+      for: newAudioTrack,
+      validatedTrack: validatedTrack
+    )
+    
+    // Export composition with audio mix
+    try exportComposition(composition, audioMix: audioMix, to: outputPath)
     
     return MixingResult(success: true, outputPath: outputPath)
   }
@@ -75,13 +80,15 @@ class VideoCompositionService {
     try videoTrack.insertTimeRange(videoTimeRange, of: videoAssetTrack, at: .zero)
   }
   
-  /// Export the composition to a file
+  /// Export the composition to a file with audio mix
   /// - Parameters:
   ///   - composition: The composition to export
+  ///   - audioMix: The audio mix to apply (optional)
   ///   - outputPath: Path where the output file should be saved
   /// - Throws: VideoEditingError if export fails
   private static func exportComposition(
     _ composition: AVMutableComposition,
+    audioMix: AVMutableAudioMix? = nil,
     to outputPath: String
   ) throws {
     let outputURL = URL(fileURLWithPath: outputPath)
@@ -99,6 +106,11 @@ class VideoCompositionService {
     exportSession.outputURL = outputURL
     exportSession.outputFileType = .mp4
     exportSession.shouldOptimizeForNetworkUse = VideoEditingConstants.shouldOptimizeForNetwork
+    
+    // Apply audio mix if provided
+    if let audioMix = audioMix {
+      exportSession.audioMix = audioMix
+    }
     
     // Wait for export to complete synchronously
     let semaphore = DispatchSemaphore(value: 0)
@@ -122,4 +134,3 @@ class VideoCompositionService {
     }
   }
 }
-

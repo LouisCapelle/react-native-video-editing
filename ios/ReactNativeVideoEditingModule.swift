@@ -2,19 +2,57 @@ import ExpoModulesCore
 import AVFoundation
 import Foundation
 
+/// Validated audio track configuration after processing user options
+public struct ValidatedAudioTrack {
+  public let audioAsset: AVURLAsset
+  public let videoInsertionStart: CMTime
+  public let videoInsertionEnd: CMTime
+  public let audioSourceStart: CMTime
+  public let audioSourceDuration: CMTime
+  public let volume: Float
+  public let fadeInDuration: CMTime
+  public let fadeOutDuration: CMTime
+  public let shouldLoop: Bool
+  public let replaceOriginalAudio: Bool
+  
+  public init(
+    audioAsset: AVURLAsset,
+    videoInsertionStart: CMTime,
+    videoInsertionEnd: CMTime,
+    audioSourceStart: CMTime,
+    audioSourceDuration: CMTime,
+    volume: Float,
+    fadeInDuration: CMTime,
+    fadeOutDuration: CMTime,
+    shouldLoop: Bool,
+    replaceOriginalAudio: Bool
+  ) {
+    self.audioAsset = audioAsset
+    self.videoInsertionStart = videoInsertionStart
+    self.videoInsertionEnd = videoInsertionEnd
+    self.audioSourceStart = audioSourceStart
+    self.audioSourceDuration = audioSourceDuration
+    self.volume = volume
+    self.fadeInDuration = fadeInDuration
+    self.fadeOutDuration = fadeOutDuration
+    self.shouldLoop = shouldLoop
+    self.replaceOriginalAudio = replaceOriginalAudio
+  }
+}
+
 /// Main module for video editing operations
 /// Provides a React Native interface for mixing video with audio
 public class ReactNativeVideoEditingModule: Module {
   public func definition() -> ModuleDefinition {
     Name("ReactNativeVideoEditing")
 
-    // Main function to mix video with audio
-    AsyncFunction("mixVideoWithAudio") { (videoUri: String, audioUri: String, outputFileName: String?, promise: Promise) in
+    // Main function to mix video with audio using advanced options
+    AsyncFunction("mixVideoWithAudio") { (videoUri: String, audioTracks: [[String: Any]], outputFileName: String?, promise: Promise) in
       DispatchQueue.global(qos: VideoEditingConstants.backgroundQueueQoS).async {
         do {
           let result = try self.mixVideoWithAudioSync(
             videoUri: videoUri,
-            audioUri: audioUri,
+            audioTracks: audioTracks,
             outputFileName: outputFileName
           )
           promise.resolve(result.toDictionary())
@@ -27,47 +65,75 @@ public class ReactNativeVideoEditingModule: Module {
     }
   }
   
-  /// Synchronously mix video with audio
-  /// - Parameters:
-  ///   - videoUri: URI of the video file (local file path or file:// URL)
-  ///   - audioUri: URI of the audio file (local file path, file:// URL, or remote http(s):// URL)
-  ///   - outputFileName: Optional custom output filename
-  /// - Returns: MixingResult containing success status and output path
-  /// - Throws: VideoEditingError for various failure scenarios
+  // MARK: - Main Processing
+  
+  /// Synchronously mix video with audio using advanced options
   private func mixVideoWithAudioSync(
     videoUri: String,
-    audioUri: String,
+    audioTracks: [[String: Any]],
     outputFileName: String?
   ) throws -> MixingResult {
-    // Step 1: Handle audio URI (download if remote)
-    let audioURL: URL
-    var shouldCleanupAudio = false
     
-    if URLParser.isRemoteURL(audioUri) {
-      audioURL = try FileDownloadService.downloadAudioFile(from: audioUri)
-      shouldCleanupAudio = true
-    } else {
-      audioURL = try URLParser.parseAudioURL(from: audioUri)
-    }
+    // Validate input parameters
+    try validateInputParameters(audioTracks: audioTracks)
     
-    defer {
-      // Cleanup downloaded audio file
-      if shouldCleanupAudio {
-        PathGenerator.removeFileIfExists(at: audioURL)
-      }
-    }
-    
-    // Step 2: Parse video URI
+    // Parse video URI and load asset
     let videoURL = try URLParser.parseVideoURL(from: videoUri)
+    let videoAsset = AVURLAsset(url: videoURL)
     
-    // Step 3: Generate output path
+    // Validate and process audio track options
+    let validatedTrack = try validateAndProcessAudioTrack(
+      audioOptions: audioTracks[0],
+      videoAsset: videoAsset
+    )
+    
+    // Generate output path and mix video
     let outputPath = PathGenerator.generateOutputPath(outputFileName: outputFileName)
     
-    // Step 4: Mix video with audio using composition service
     return try VideoCompositionService.mixVideoWithAudio(
       videoURL: videoURL,
-      audioURL: audioURL,
+      validatedTrack: validatedTrack,
       outputPath: outputPath
+    )
+  }
+  
+  /// Validate input parameters from JavaScript
+  private func validateInputParameters(audioTracks: [[String: Any]]) throws {
+    guard !audioTracks.isEmpty else {
+      throw VideoEditingError.invalidParameter("At least one audio track must be provided")
+    }
+    
+    guard audioTracks.count == 1 else {
+      throw VideoEditingError.invalidParameter("Currently only one audio track is supported. Received \(audioTracks.count) tracks.")
+    }
+  }
+  
+  /// Validate and process audio track options using dedicated services
+  private func validateAndProcessAudioTrack(
+    audioOptions: [String: Any],
+    videoAsset: AVURLAsset
+  ) throws -> ValidatedAudioTrack {
+    
+    // Load audio asset (may download if remote)
+    let audioAsset = try AudioAssetLoader.loadAudioAsset(from: audioOptions)
+    
+    // Extract and parse parameters
+    let parameters = try AudioAssetLoader.extractAudioParameters(
+      from: audioOptions,
+      videoDuration: CMTimeGetSeconds(videoAsset.duration)
+    )
+    
+    // Validate all parameters
+    try AudioParameterValidator.validateParameters(
+      parameters: parameters,
+      videoDuration: CMTimeGetSeconds(videoAsset.duration),
+      audioDuration: CMTimeGetSeconds(audioAsset.duration)
+    )
+    
+    // Create validated track
+    return AudioAssetLoader.createValidatedTrack(
+      audioAsset: audioAsset,
+      parameters: parameters
     )
   }
 }

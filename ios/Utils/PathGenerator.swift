@@ -1,12 +1,12 @@
 import Foundation
 
 /// Utility for generating file paths
-class PathGenerator {
+public class PathGenerator {
   
   /// Generate an output path for the mixed video
   /// - Parameter outputFileName: Optional custom filename (without .mp4 extension)
   /// - Returns: Full path to the output file
-  static func generateOutputPath(outputFileName: String?) -> String {
+  public static func generateOutputPath(outputFileName: String?) -> String {
     let documentsPath = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
     
     let fileName: String
@@ -27,7 +27,7 @@ class PathGenerator {
   /// Generate a temporary path for downloaded audio files
   /// - Parameter originalURL: The original URL to extract the filename from
   /// - Returns: Full path to the temporary file
-  static func generateTempAudioPath(from originalURL: URL) -> URL {
+  public static func generateTempAudioPath(from originalURL: URL) -> URL {
     let tempDirectory = FileManager.default.temporaryDirectory
     let fileName: String
     
@@ -43,7 +43,7 @@ class PathGenerator {
   
   /// Remove a file if it exists at the given path
   /// - Parameter path: The path to check and remove
-  static func removeFileIfExists(at path: String) throws {
+  public static func removeFileIfExists(at path: String) throws {
     let url = URL(fileURLWithPath: path)
     if FileManager.default.fileExists(atPath: path) {
       try FileManager.default.removeItem(at: url)
@@ -52,7 +52,7 @@ class PathGenerator {
   
   /// Remove a file if it exists at the given URL
   /// - Parameter url: The URL to check and remove
-  static func removeFileIfExists(at url: URL) {
+  public static func removeFileIfExists(at url: URL) {
     try? FileManager.default.removeItem(at: url)
   }
 }

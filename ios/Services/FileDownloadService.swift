@@ -1,13 +1,13 @@
 import Foundation
 
 /// Service for downloading remote files
-class FileDownloadService {
+public class FileDownloadService {
   
   /// Download an audio file from a remote URL
   /// - Parameter urlString: The URL string to download from
   /// - Returns: Local URL of the downloaded file
   /// - Throws: VideoEditingError if download fails
-  static func downloadAudioFile(from urlString: String) throws -> URL {
+  public static func downloadAudioFile(from urlString: String) throws -> URL {
     guard let url = URL(string: urlString) else {
       throw VideoEditingError.invalidAudioURL(urlString)
     }

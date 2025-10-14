@@ -1,7 +1,7 @@
 import Foundation
 
 /// Custom error types for video editing operations
-enum VideoEditingError: Error {
+public enum VideoEditingError: Error {
   // URL and file errors
   case invalidAudioURL(String)
   case invalidVideoURL(String)
@@ -22,7 +22,10 @@ enum VideoEditingError: Error {
   case exportFailed(String)
   case exportSessionError(Error)
   
-  var localizedDescription: String {
+  // Validation errors
+  case invalidParameter(String)
+  
+  public var localizedDescription: String {
     switch self {
     case .invalidAudioURL(let url):
       return "Invalid audio URL: \(url)"
@@ -48,6 +51,8 @@ enum VideoEditingError: Error {
       return "Export failed: \(reason)"
     case .exportSessionError(let error):
       return "Export session error: \(error.localizedDescription)"
+    case .invalidParameter(let message):
+      return "Invalid parameter: \(message)"
     }
   }
 }
