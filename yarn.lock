@@ -4121,10 +4121,10 @@ eslint-plugin-react-native-globals@^0.1.1:
   resolved "https://registry.yarnpkg.com/eslint-plugin-react-native-globals/-/eslint-plugin-react-native-globals-0.1.2.tgz#ee1348bc2ceb912303ce6bdbd22e2f045ea86ea2"
   integrity sha512-9aEPf1JEpiTjcFAmmyw8eiIXmcNZOqaZyHO77wgm0/dWfT/oxC1SrIq8ET38pMxHYrcB6Uew+TzUVsBeczF88g==
 
-eslint-plugin-react-native@^4.1.0:
-  version "4.1.0"
-  resolved "https://registry.yarnpkg.com/eslint-plugin-react-native/-/eslint-plugin-react-native-4.1.0.tgz#5343acd3b2246bc1b857ac38be708f070d18809f"
-  integrity sha512-QLo7rzTBOl43FvVqDdq5Ql9IoElIuTdjrz9SKAXCvULvBoRZ44JGSkx9z4999ZusCsb4rK3gjS8gOGyeYqZv2Q==
+eslint-plugin-react-native@^5.0.0:
+  version "5.0.0"
+  resolved "https://registry.yarnpkg.com/eslint-plugin-react-native/-/eslint-plugin-react-native-5.0.0.tgz#2ee990ba4967c557183b31121578547fb5c02d5d"
+  integrity sha512-VyWlyCC/7FC/aONibOwLkzmyKg4j9oI8fzrk9WYNs4I8/m436JuOTAFwLvEn1CVvc7La4cPfbCyspP4OYpP52Q==
   dependencies:
     eslint-plugin-react-native-globals "^0.1.1"
 
@@ -5501,28 +5501,7 @@ jest-environment-node@^29.7.0:
     jest-mock "^29.7.0"
     jest-util "^29.7.0"
 
-jest-expo@^54.0.12:
-  version "54.0.12"
-  resolved "https://registry.yarnpkg.com/jest-expo/-/jest-expo-54.0.12.tgz#297e57d4744d6fb8fbc8a81cad2aa4acb23e899a"
-  integrity sha512-76dZ0Mk4/lBMwmGRWoSFQ08rfmMTVhnAp3Hxua5cND2TVISZcsya3LUZVKfPYxb5lB7H4OR6B7KStQJFkrnJjg==
-  dependencies:
-    "@expo/config" "~12.0.9"
-    "@expo/json-file" "^10.0.7"
-    "@jest/create-cache-key-function" "^29.2.1"
-    "@jest/globals" "^29.2.1"
-    babel-jest "^29.2.1"
-    jest-environment-jsdom "^29.2.1"
-    jest-snapshot "^29.2.1"
-    jest-watch-select-projects "^2.0.0"
-    jest-watch-typeahead "2.2.1"
-    json5 "^2.2.3"
-    lodash "^4.17.19"
-    react-server-dom-webpack "~19.0.0"
-    react-test-renderer "19.1.0"
-    server-only "^0.0.1"
-    stacktrace-js "^2.0.2"
-
-jest-expo@~54.0.9:
+jest-expo@^54.0.12, jest-expo@~54.0.9:
   version "54.0.12"
   resolved "https://registry.npmjs.org/jest-expo/-/jest-expo-54.0.12.tgz"
   integrity sha512-76dZ0Mk4/lBMwmGRWoSFQ08rfmMTVhnAp3Hxua5cND2TVISZcsya3LUZVKfPYxb5lB7H4OR6B7KStQJFkrnJjg==
