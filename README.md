@@ -152,13 +152,14 @@ try {
 
 | Platform | Status |
 |----------|--------|
-| iOS      | ✅ Supported |
-| Android  | 🚧 Coming soon |
+| iOS      | ✅ Fully Supported |
+| Android  | ✅ Fully Supported |
 | Web      | ❌ Not supported |
 
 ## Requirements
 
 - **iOS**: iOS 13.0 or later
+- **Android**: API level 24 (Android 7.0) or later
 - **React Native**: 0.70.0 or later
 - **Expo SDK**: 47 or later
 
@@ -187,6 +188,41 @@ Or if using Expo, add to your `app.json`:
 }
 ```
 
+### Android
+
+The module requires READ_EXTERNAL_STORAGE permission to access videos. Add to your `AndroidManifest.xml`:
+
+```xml
+<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+<uses-permission android:name="android.permission.INTERNET" />
+```
+
+For Android 13+ (API 33+), also add:
+
+```xml
+<uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+<uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+```
+
+Or if using Expo, add to your `app.json`:
+
+```json
+{
+  "expo": {
+    "android": {
+      "permissions": [
+        "READ_EXTERNAL_STORAGE",
+        "READ_MEDIA_VIDEO",
+        "READ_MEDIA_AUDIO",
+        "INTERNET"
+      ]
+    }
+  }
+}
+```
+
+**Note:** The module automatically requests runtime permissions when using expo-image-picker.
+
 ## Example App
 
 Check out the `/example` folder in this repository for a complete working example with:
@@ -202,7 +238,12 @@ To run the example:
 ```bash
 cd example
 npm install
+
+# For iOS
 npx expo run:ios
+
+# For Android
+npx expo run:android
 ```
 
 ## Publishing to NPM
@@ -259,7 +300,19 @@ The iOS implementation uses:
 - **URLSession** for downloading remote audio files
 - **Expo Modules API** for seamless React Native integration
 
-The audio mixing preserves both the original video audio and adds the new audio track, creating a true mix rather than a replacement.
+### Android Implementation
+
+The Android implementation uses:
+
+- **MediaExtractor** for extracting video and audio tracks
+- **MediaCodec** for encoding/decoding audio streams
+- **MediaMuxer** for combining video and audio into MP4
+- **URLConnection** for downloading remote audio files
+- **Expo Modules API** for seamless React Native integration
+
+Both platforms preserve the original video audio and add the new audio track, creating a true mix rather than a replacement.
+
+**Note:** The Android implementation uses a simplified audio mixing approach. For production apps requiring advanced audio mixing (volume control, effects, etc.), consider using FFmpeg-based solutions.
 
 ## Contributing
 
