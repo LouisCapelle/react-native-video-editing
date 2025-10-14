@@ -1,0 +1,10 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "paths": {
+      "react-native-video-editing": ["../src/index"],
+      "react-native-video-editing/*": ["../src/*"]
+    }
+  }
+}
