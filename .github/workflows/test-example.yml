@@ -1,0 +1,84 @@
+name: Test Example App
+
+on:
+  pull_request:
+    branches: [ main ]
+  push:
+    branches: [ main ]
+
+jobs:
+  test-ios:
+    name: Test iOS Example
+    runs-on: macos-latest
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+        cache: 'npm'
+
+    - name: Install dependencies
+      run: npm ci
+
+    - name: Build package
+      run: npm run build
+
+    - name: Install example dependencies
+      run: |
+        cd example
+        npm ci
+
+    - name: Setup iOS Simulator
+      run: |
+        xcrun simctl boot "iPhone 15" || true
+        xcrun simctl list devices
+
+    - name: Run iOS tests
+      run: |
+        cd example
+        npx expo run:ios --no-build-cache --no-install --device "iPhone 15"
+      env:
+        CI: true
+
+  test-android:
+    name: Test Android Example
+    runs-on: macos-latest
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+        cache: 'npm'
+
+    - name: Install dependencies
+      run: npm ci
+
+    - name: Build package
+      run: npm run build
+
+    - name: Install example dependencies
+      run: |
+        cd example
+        npm ci
+
+    - name: Setup Android Emulator
+      uses: reactivecircus/android-emulator-runner@v2
+      with:
+        api-level: 33
+        target: google_apis
+        arch: x86_64
+        profile: Nexus 6
+        script: echo "Emulator started"
+
+    - name: Run Android tests
+      run: |
+        cd example
+        npx expo run:android --no-build-cache --no-install
+      env:
+        CI: true
