@@ -1,5 +1,5 @@
 {
-  "name": "react-native-video-editing",
+  "name": "@louiscapelle/react-native-video-editing",
   "version": "1.0.0",
   "description": "A React Native module for mixing audio with video, perfect for adding background music to videos while preserving original audio. Works on iOS and Android. Built with Expo modules.",
   "main": "build/index.js",

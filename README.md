@@ -17,15 +17,15 @@ A powerful React Native module for mixing audio with video. Perfect for adding b
 ### For Expo managed projects
 
 ```bash
-npx expo install react-native-video-editing
+npx expo install @louiscapelle/react-native-video-editing
 ```
 
 ### For bare React Native projects
 
 ```bash
-npm install react-native-video-editing
+npm install @louiscapelle/react-native-video-editing
 # or
-yarn add react-native-video-editing
+yarn add @louiscapelle/react-native-video-editing
 ```
 
 Then run:
@@ -37,7 +37,7 @@ npx pod-install
 ## Usage
 
 ```typescript
-import ReactNativeVideoEditing from 'react-native-video-editing';
+import ReactNativeVideoEditing from '@louiscapelle/react-native-video-editing';
 import * as ImagePicker from 'expo-image-picker';
 
 // Pick a video
@@ -277,7 +277,7 @@ This module uses **Expo autolinking**, which means:
 When you add this package to your project:
 
 ```bash
-npx expo install react-native-video-editing
+npx expo install @louiscapelle/react-native-video-editing
 ```
 
 Then run your app:
