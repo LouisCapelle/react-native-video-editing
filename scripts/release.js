@@ -60,8 +60,8 @@ try {
   }
 
   // Build package
-  console.log('Building package...');
-  execSync('npm run build', { stdio: 'inherit' });
+  console.log('Building package... SKIPPED for now');
+  //execSync('npm run build', { stdio: 'inherit' });
 
   // Commit changes
   console.log('Committing changes...');
