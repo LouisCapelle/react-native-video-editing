@@ -2,8 +2,7 @@ name: Release
 
 on:
   push:
-    tags:
-      - 'v*'
+    branches: [main, beta]
 
 jobs:
   release:
@@ -12,10 +11,14 @@ jobs:
     permissions:
       contents: write
       packages: write
+      issues: write
+      pull-requests: write
 
     steps:
     - name: Checkout code
       uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
 
     - name: Setup Node.js
       uses: actions/setup-node@v4
@@ -33,24 +36,8 @@ jobs:
     - name: Build package
       run: yarn build
 
-    - name: Extract version from tag
-      id: get_version
-      run: echo "VERSION=${GITHUB_REF#refs/tags/v}" >> $GITHUB_OUTPUT
-
-    - name: Update package.json version
-      run: yarn version ${{ steps.get_version.outputs.VERSION }} --no-git-tag-version
-
-    - name: Publish to npm
-      run: yarn publish --access public
-      env:
-        NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-
-    - name: Create GitHub Release
-      uses: actions/create-release@v1
+    - name: Release
+      run: yarn release
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        tag_name: ${{ github.ref }}
-        release_name: Release ${{ steps.get_version.outputs.VERSION }}
-        draft: false
-        prerelease: false
+        NPM_TOKEN: ${{ secrets.NPM_TOKEN }}

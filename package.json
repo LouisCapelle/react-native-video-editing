@@ -35,11 +35,9 @@
     "check": "npm run lint npm run build",
     "prepack": "npm run build",
     "postversion": "git push && git push --tags",
-    "release": "node scripts/release.js",
-    "release:patch": "node scripts/release.js patch",
-    "release:minor": "node scripts/release.js minor",
-    "release:major": "node scripts/release.js major",
-    "release:prerelease": "node scripts/release.js prerelease",
+    "release": "semantic-release",
+    "release:dry-run": "semantic-release --dry-run",
+    "release:beta": "semantic-release --branches beta",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage"
   },
@@ -69,6 +67,11 @@
   "homepage": "https://github.com/LouisCapelle/react-native-video-editing#readme",
   "devDependencies": {
     "@eslint/js": "^9.37.0",
+    "@semantic-release/changelog": "^6.0.3",
+    "@semantic-release/commit-analyzer": "^13.0.1",
+    "@semantic-release/git": "^10.0.1",
+    "@semantic-release/npm": "^13.0.0",
+    "@semantic-release/release-notes-generator": "^14.1.0",
     "@types/jest": "^30.0.0",
     "@types/react": "~19.1.0",
     "@typescript-eslint/eslint-plugin": "^6.21.0",
@@ -81,7 +84,8 @@
     "expo-module-scripts": "^5.0.7",
     "jest": "^30.2.0",
     "jest-expo": "^54.0.12",
-    "react-native": "0.81.4"
+    "react-native": "0.81.4",
+    "semantic-release": "^24.2.9"
   },
   "peerDependencies": {
     "expo": "*",
