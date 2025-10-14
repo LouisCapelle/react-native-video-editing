@@ -1,7 +1,7 @@
 {
   "name": "react-native-video-editing",
   "version": "0.1.0",
-  "description": "My new module",
+  "description": "A React Native module for mixing audio with video, perfect for adding background music to videos while preserving original audio. Built with Expo modules.",
   "main": "build/index.js",
   "types": "build/index.d.ts",
   "scripts": {
@@ -13,7 +13,8 @@
     "prepublishOnly": "expo-module prepublishOnly",
     "expo-module": "expo-module",
     "open:ios": "xed example/ios",
-    "open:android": "open -a \"Android Studio\" example/android"
+    "open:android": "open -a \"Android Studio\" example/android",
+    "ios": "cd example && expo run:ios"
   },
   "keywords": [
     "react-native",
