@@ -1,3 +1,11 @@
+## [1.0.2](https://github.com/LouisCapelle/react-native-video-editing/compare/v1.0.1...v1.0.2) (2025-10-14)
+
+### Bug Fixes
+
+* remove test and build steps from release workflow to streamline the release process ([a4e0635](https://github.com/LouisCapelle/react-native-video-editing/commit/a4e0635c1ea00ccc521f538b1ccf7df936af1cdf))
+* update Node.js version in CI and release workflows from 20 to 22 for consistency and improved compatibility ([63761d1](https://github.com/LouisCapelle/react-native-video-editing/commit/63761d16b06ecae1208b1dd46bbbfbef0b2c3c6f))
+* update release process to use semantic-release and modify CI workflow for improved versioning and deployment ([982ec3c](https://github.com/LouisCapelle/react-native-video-editing/commit/982ec3c00acd0241462005eab05f2b82f88eb7ae))
+
 # Changelog
 
 All notable changes to this project will be documented in this file.
