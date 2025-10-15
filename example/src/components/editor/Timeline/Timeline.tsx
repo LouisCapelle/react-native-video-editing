@@ -10,9 +10,10 @@ import Animated, {
   useSharedValue,
 } from "react-native-reanimated";
 
-import type { AudioTrack } from "../../../screens/VideoEditorScreen";
+import type { AudioTrack, ImageOverlay } from "../../../screens/VideoEditorScreen";
 import { colors, spacing } from "../../../theme";
 import { AudioTrackView } from "./AudioTrackView";
+import { ImageTrackView } from "./ImageTrackView";
 import { TimeIndicators } from "./TimeIndicators";
 import { VideoTrack } from "./VideoTrack";
 
@@ -24,6 +25,7 @@ interface TimelineProps {
   duration: number;
   currentTime: number;
   audioTracks: AudioTrack[];
+  imageOverlay: ImageOverlay | null;
   onSeek: (time: number) => void;
   onAudioTrackUpdate: (id: string, updates: Partial<AudioTrack>) => void;
 }
@@ -33,6 +35,7 @@ export function Timeline({
   duration,
   currentTime,
   audioTracks,
+  imageOverlay,
   onSeek,
   onAudioTrackUpdate,
 }: TimelineProps) {
@@ -180,6 +183,15 @@ export function Timeline({
                 }
               />
             ))}
+
+            {/* Image Overlay Track */}
+            {imageOverlay && (
+              <ImageTrackView
+                imageOverlay={imageOverlay}
+                videoDuration={duration}
+                timelineWidth={timelineWidth}
+              />
+            )}
 
             {/* Scrubber Line */}
             <Animated.View style={[styles.scrubber, scrubberStyle]}>

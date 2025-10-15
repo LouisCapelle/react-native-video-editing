@@ -10,20 +10,22 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import type { AudioTrackOptions } from "react-native-video-editing";
+import type { AudioTrackOptions, ImageOverlayOptions } from "react-native-video-editing";
 import ReactNativeVideoEditing from "react-native-video-editing";
-import type { AudioTrack } from "../../../screens/VideoEditorScreen";
+import type { AudioTrack, ImageOverlay } from "../../../screens/VideoEditorScreen";
 import { colors, spacing } from "../../../theme";
 
 interface ExportToolPanelProps {
   videoUri: string;
   audioTracks: AudioTrack[];
+  imageOverlay: ImageOverlay | null;
   onExportComplete: () => void;
 }
 
 export function ExportToolPanel({
   videoUri,
   audioTracks,
+  imageOverlay,
   onExportComplete,
 }: ExportToolPanelProps) {
   const [isExporting, setIsExporting] = useState(false);
@@ -31,10 +33,10 @@ export function ExportToolPanel({
   const [exportedPath, setExportedPath] = useState<string | null>(null);
 
   const handleExport = async () => {
-    if (audioTracks.length === 0) {
+    if (audioTracks.length === 0 && !imageOverlay) {
       Alert.alert(
-        "No Audio Tracks",
-        "Add at least one audio track before exporting",
+        "Nothing to Export",
+        "Add audio tracks or an image overlay before exporting",
         [{ text: "OK" }]
       );
       return;
@@ -62,35 +64,67 @@ export function ExportToolPanel({
     setExportedPath(null);
 
     try {
-      // Convert our AudioTrack format to the native module format
-      // Note: Currently only the first track is used
-      const track = audioTracks[0];
-      const audioOptions: AudioTrackOptions[] = [
-        {
-          audioUri: track.uri,
-          volume: track.volume,
-          startTime: track.startTime,
-          endTime: track.endTime,
-          audioStartOffset: track.audioStartOffset,
-          audioDuration: track.endTime - track.startTime,
-          loop: track.loop,
-          replaceOriginalAudio: false, // Always mix with original
-          fadeInDuration: track.fadeInDuration,
-          fadeOutDuration: track.fadeOutDuration,
-        },
-      ];
-
       // Simulate progress (since native module doesn't provide progress yet)
       const progressInterval = setInterval(() => {
         setProgress((prev) => Math.min(prev + 0.1, 0.9));
       }, 500);
 
-      // Call the native module
-      const result = await ReactNativeVideoEditing.mixVideoWithAudio(
-        videoUri,
-        audioOptions,
-        `edited_video_${Date.now()}.mp4`
-      );
+      let result;
+
+      // Determine which export function to use
+      if (imageOverlay && audioTracks.length === 0) {
+        // Export with image only
+        const imageOptions: ImageOverlayOptions = {
+          imageUri: imageOverlay.uri,
+          startTime: imageOverlay.startTime,
+          duration: imageOverlay.duration,
+          x: imageOverlay.x,
+          y: imageOverlay.y,
+          scale: imageOverlay.scale,
+          fadeInDuration: imageOverlay.fadeInDuration,
+          fadeOutDuration: imageOverlay.fadeOutDuration,
+          opacity: imageOverlay.opacity,
+        };
+
+        result = await ReactNativeVideoEditing.addImageToVideo(
+          videoUri,
+          imageOptions,
+          `edited_video_${Date.now()}.mp4`
+        );
+      } else if (audioTracks.length > 0 && !imageOverlay) {
+        // Export with audio only
+        const track = audioTracks[0];
+        const audioOptions: AudioTrackOptions[] = [
+          {
+            audioUri: track.uri,
+            volume: track.volume,
+            startTime: track.startTime,
+            endTime: track.endTime,
+            audioStartOffset: track.audioStartOffset,
+            audioDuration: track.endTime - track.startTime,
+            loop: track.loop,
+            replaceOriginalAudio: false, // Always mix with original
+            fadeInDuration: track.fadeInDuration,
+            fadeOutDuration: track.fadeOutDuration,
+          },
+        ];
+
+        result = await ReactNativeVideoEditing.mixVideoWithAudio(
+          videoUri,
+          audioOptions,
+          `edited_video_${Date.now()}.mp4`
+        );
+      } else {
+        // Both audio and image - for now, show error as we need combined function
+        clearInterval(progressInterval);
+        Alert.alert(
+          "Not Supported Yet",
+          "Exporting with both audio and image is coming soon! For now, please export with audio OR image.",
+          [{ text: "OK" }]
+        );
+        setIsExporting(false);
+        return;
+      }
 
       clearInterval(progressInterval);
       setProgress(1);
@@ -150,6 +184,11 @@ export function ExportToolPanel({
           <Text style={styles.infoValue}>{audioTracks.length}</Text>
         </View>
 
+        <View style={styles.infoRow}>
+          <Text style={styles.infoLabel}>Image Overlay:</Text>
+          <Text style={styles.infoValue}>{imageOverlay ? "Yes" : "No"}</Text>
+        </View>
+
         {audioTracks.map((track, index) => (
           <View key={track.id} style={styles.trackSummary}>
             <Text style={styles.trackSummaryTitle}>
@@ -175,6 +214,40 @@ export function ExportToolPanel({
             </View>
           </View>
         ))}
+
+        {imageOverlay && (
+          <View style={styles.trackSummary}>
+            <Text style={styles.trackSummaryTitle}>
+              🖼️ Image Overlay: {imageOverlay.name}
+            </Text>
+            <View style={styles.trackDetails}>
+              <Text style={styles.trackDetail}>
+                • Size: {Math.round(imageOverlay.scale * 100)}%
+              </Text>
+              <Text style={styles.trackDetail}>
+                • Position: x:{Math.round(imageOverlay.x * 100)}% y:
+                {Math.round(imageOverlay.y * 100)}%
+              </Text>
+              <Text style={styles.trackDetail}>
+                • Start: {imageOverlay.startTime.toFixed(1)}s | Duration:{" "}
+                {imageOverlay.duration.toFixed(1)}s
+              </Text>
+              {imageOverlay.fadeInDuration > 0 && (
+                <Text style={styles.trackDetail}>
+                  • Fade In: {imageOverlay.fadeInDuration.toFixed(1)}s
+                </Text>
+              )}
+              {imageOverlay.fadeOutDuration > 0 && (
+                <Text style={styles.trackDetail}>
+                  • Fade Out: {imageOverlay.fadeOutDuration.toFixed(1)}s
+                </Text>
+              )}
+              <Text style={styles.trackDetail}>
+                • Opacity: {Math.round(imageOverlay.opacity * 100)}%
+              </Text>
+            </View>
+          </View>
+        )}
       </View>
 
       {/* Export Button */}
@@ -182,7 +255,7 @@ export function ExportToolPanel({
         <TouchableOpacity
           style={styles.exportButton}
           onPress={handleExport}
-          disabled={audioTracks.length === 0}
+          disabled={audioTracks.length === 0 && !imageOverlay}
         >
           <Text style={styles.exportButtonIcon}>🎬</Text>
           <Text style={styles.exportButtonText}>Export Video</Text>

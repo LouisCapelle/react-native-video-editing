@@ -19,6 +19,7 @@ import type { RootStackParamList } from "../navigation/AppNavigator";
 
 import { Timeline } from "../components/editor/Timeline/Timeline";
 import { AudioToolPanel } from "../components/editor/ToolPanels/AudioToolPanel";
+import { ImageToolPanel } from "../components/editor/ToolPanels/ImageToolPanel";
 import { ExportToolPanel } from "../components/editor/ToolPanels/ExportToolPanel";
 import { VideoPreview } from "../components/editor/VideoPreview";
 import { colors, spacing } from "../theme";
@@ -34,7 +35,7 @@ interface Props {
   navigation: VideoEditorScreenNavigationProp;
 }
 
-type ToolType = "audio" | "export" | null;
+type ToolType = "audio" | "image" | "export" | null;
 
 export interface AudioTrack {
   id: string;
@@ -49,6 +50,20 @@ export interface AudioTrack {
   loop: boolean;
 }
 
+export interface ImageOverlay {
+  id: string;
+  uri: string;
+  name: string;
+  startTime: number;
+  duration: number;
+  x: number;              // 0-1 normalized
+  y: number;              // 0-1 normalized
+  scale: number;          // 0.1-2.0
+  fadeInDuration: number;
+  fadeOutDuration: number;
+  opacity: number;        // 0-1.0
+}
+
 export function VideoEditorScreen({ navigation }: Props) {
   const [videoUri, setVideoUri] = useState<string | null>(null);
   const [videoDuration, setVideoDuration] = useState<number>(0);
@@ -56,6 +71,7 @@ export function VideoEditorScreen({ navigation }: Props) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [selectedTool, setSelectedTool] = useState<ToolType>(null);
   const [audioTracks, setAudioTracks] = useState<AudioTrack[]>([]);
+  const [imageOverlay, setImageOverlay] = useState<ImageOverlay | null>(null);
 
   const bottomSheetRef = useRef<BottomSheet>(null);
 
@@ -207,6 +223,7 @@ export function VideoEditorScreen({ navigation }: Props) {
               duration={videoDuration}
               currentTime={currentTime}
               audioTracks={audioTracks}
+              imageOverlay={imageOverlay}
               onSeek={setCurrentTime}
               onAudioTrackUpdate={handleUpdateAudioTrack}
             />
@@ -238,6 +255,25 @@ export function VideoEditorScreen({ navigation }: Props) {
                 ]}
               >
                 Audio
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[
+                styles.toolButton,
+                selectedTool === "image" && styles.toolButtonActive,
+              ]}
+              onPress={() => handleToolSelect("image")}
+              disabled={!videoUri}
+            >
+              <Text style={styles.toolButtonIcon}>🖼️</Text>
+              <Text
+                style={[
+                  styles.toolButtonText,
+                  selectedTool === "image" && styles.toolButtonTextActive,
+                ]}
+              >
+                Image
               </Text>
             </TouchableOpacity>
 
@@ -295,10 +331,20 @@ export function VideoEditorScreen({ navigation }: Props) {
               onRemoveTrack={handleRemoveAudioTrack}
             />
           )}
+          {selectedTool === "image" && videoUri && (
+            <ImageToolPanel
+              videoUri={videoUri}
+              videoDuration={videoDuration}
+              imageOverlay={imageOverlay}
+              onSetImage={setImageOverlay}
+              onRemoveImage={() => setImageOverlay(null)}
+            />
+          )}
           {selectedTool === "export" && videoUri && (
             <ExportToolPanel
               videoUri={videoUri}
               audioTracks={audioTracks}
+              imageOverlay={imageOverlay}
               onExportComplete={() => {
                 bottomSheetRef.current?.close();
                 navigation.goBack();
