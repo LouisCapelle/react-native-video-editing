@@ -6908,11 +6908,11 @@ jest-environment-node@^29.7.0:
     jest-util "^29.7.0"
 
 jest-expo@^54.0.12, jest-expo@~54.0.9:
-  version "54.0.12"
-  resolved "https://registry.npmjs.org/jest-expo/-/jest-expo-54.0.12.tgz"
-  integrity sha512-76dZ0Mk4/lBMwmGRWoSFQ08rfmMTVhnAp3Hxua5cND2TVISZcsya3LUZVKfPYxb5lB7H4OR6B7KStQJFkrnJjg==
+  version "54.0.13"
+  resolved "https://registry.yarnpkg.com/jest-expo/-/jest-expo-54.0.13.tgz#d9a632cc2cc54e1e034aac1f9dcdbcbaa2bb1f76"
+  integrity sha512-V0xefV7VJ9RD6v6Jo64I8RzQCchgEWVn6ip5r+u4TlgsGau0DA8CAqzitn4ShoSKlmjmpuaMqcGxeCz1p9Cfvg==
   dependencies:
-    "@expo/config" "~12.0.9"
+    "@expo/config" "~12.0.10"
     "@expo/json-file" "^10.0.7"
     "@jest/create-cache-key-function" "^29.2.1"
     "@jest/globals" "^29.2.1"
